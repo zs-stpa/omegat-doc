@@ -88,6 +88,9 @@ def image_size(path):
         if data[12:16] == b"VP8L":
             b = int.from_bytes(data[21:25], "little")
             return (b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1
+        if data[12:16] == b"VP8 ":
+            return (int.from_bytes(data[26:28], "little") & 0x3FFF,
+                    int.from_bytes(data[28:30], "little") & 0x3FFF)
         if data[12:16] == b"VP8X":
             return int.from_bytes(data[24:27], "little") + 1, int.from_bytes(data[27:30], "little") + 1
         sys.exit(f"unsupported WebP variant: {path}")
@@ -344,13 +347,13 @@ def legend_dark(x, y, lang, keys=("up", "mr", "fork")):
     return "".join(out)
 
 
-def notes_column(x, y, w, notes, lang, size=14, numbered=True):
+def notes_column(x, y, w, notes, lang, size=14, numbered=True, start=1):
     out, cy = [], y
     ind = 32 if numbered else 14
     for i, (head, body) in enumerate(notes):
         if numbered:
             out.append(f'<circle cx="{x + 12}" cy="{cy - 5}" r="12" fill="{INK}"/>'
-                       + text(x + 12, cy, str(i + 1), 13, "#ffffff", "bold", "middle"))
+                       + text(x + 12, cy, str(i + start), 13, "#ffffff", "bold", "middle"))
         else:
             out.append(f'<rect x="{x}" y="{cy - 16}" width="4" height="{size * 1.45 + 6:.0f}" rx="2" fill="{INK}"/>')
         out.append(text(x + ind, cy, head[lang], size + 1, INK, "bold"))
@@ -367,9 +370,21 @@ def image_slide(page, total, lang, s):
         p, hh = para(36, 110, s["lead"][lang], 124, 16, GREY)
         body.append(p)
         top = 110 + hh
-    iw = s.get("img_w", 730)
-    body.append(image(36, top, iw, H - 104 - top, s["img"], s["title"][lang]))
-    body.append(notes_column(36 + iw + 26, top + 18, W - 72 - iw - 26, s["notes"], lang, numbered=s.get("numbered", True)))
+    if s.get("wide"):
+        # a strip across the slide, notes below in two columns
+        iw, ih = image_size(s["img"])
+        ih = (W - 72) * ih / iw
+        body.append(image(36, top + 14, W - 72, ih, s["img"], s["title"][lang]))
+        half = (len(s["notes"]) + 1) // 2
+        cw = (W - 72 - 40) / 2
+        for c, notes in enumerate((s["notes"][:half], s["notes"][half:])):
+            body.append(notes_column(36 + c * (cw + 40), top + ih + 66, cw, notes, lang, 16,
+                                     numbered=s.get("numbered", True), start=1 + c * half))
+    else:
+        iw = s.get("img_w", 730)
+        body.append(image(36, top, iw, H - 104 - top, s["img"], s["title"][lang]))
+        body.append(notes_column(36 + iw + 26, top + 18, W - 72 - iw - 26, s["notes"], lang,
+                                 numbered=s.get("numbered", True)))
     body.append(takeaway(s["take"][lang]))
     return frame(page, total, lang, s["title"][lang], "".join(body), s["block"])
 
@@ -812,10 +827,10 @@ def video_html(s):
 # ---------------------------------------------------------------- deck
 
 
-def render(spec, page, total, lang, blocks):
+def render(spec, page, total, lang, blocks, pages):
     kind = spec["type"]
     if kind == "overview":
-        return overview(page, total, lang, spec["pages"])
+        return overview(page, total, lang, pages)
     if kind == "dense":
         return dense(page, total, lang, blocks[spec["block"]])
     if kind == "docs":
@@ -829,10 +844,15 @@ def build():
     blocks = {b[0]: b for b in BLOCKS}
     base = 0 if SLIDES[0]["type"] == "credits" else 1  # credits count as slide 0
     total = len(SLIDES) - 1 + base
+    spans = {}
+    for i, spec in enumerate(SLIDES):
+        if "block" in spec:
+            spans.setdefault(spec["block"], []).append(i + base)
+    pages = {k: f"{min(v)}–{max(v)}" for k, v in spans.items()}
     sections = []
     for i, spec in enumerate(SLIDES):
         page = i + base
-        svgs = "".join(render(spec, page, total, lang, blocks) for lang in LANGS)
+        svgs = "".join(render(spec, page, total, lang, blocks, pages) for lang in LANGS)
         buttons = "".join(f'<button type="button" data-lang="{l}" lang="{l}" aria-label="{UI["lang_name"][l]}">{l.upper()}</button>'
                           for l in LANGS)
         sections.append(f'<section class="slide" id="s{page}"><div class="stage">{svgs}{video_html(spec)}'
