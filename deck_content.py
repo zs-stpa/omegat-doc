@@ -44,8 +44,40 @@ def L(de, eo, en):
     return {"de": de, "eo": eo, "en": en}
 
 
+# Symbol rechts auf der Themenkachel, je deutschem Titel
+ICONS = {
+    # A
+    "Farben ohne Neustart (#2183)": "🎨", "Segmentsortierung": "↕️",
+    "Ausklappbare Leisten (#2162)": "❯", "Metadaten-Spalte": "🏷️",
+    "Textlayout (SF-1028)": "📖", "Kürzelverwaltung (SF-1301)": "♿",
+    "Tastatureditor (#2351)": "⌨️",
+    # B
+    "Team-Sync robust (#2214)": "🔄", "Offline statt Fehler": "📴",
+    "Automatisch verbinden": "🔌", "Einstellungen per Sidecar": "🤝",
+    "Filter / SRX tolerant": "🛟",
+    # C
+    "Jeder Teil in seiner Richtung": "↔️", "Khmer, Lao, Birmanisch": "🔤",
+    "39 Hunspell-Wörterbücher": "📚", "Vorschläge im Tooltip": "💡",
+    "Aktionsleiste (SF-642)": "🎛️", "Barrierefreiheit": "♿",
+    # D
+    "Zahlwert-Parser (#2154)": "🌐", "Ersetzung nach Wert (SF-465)": "🔁",
+    "Zeichenvarianten (SF-1681)": "🔣", "Töne für gelöschten Text": "🖍️",
+    "Glossar-Suche schneller (#2318)": "⚡", "Nur Segmente mit Glossar": "📘",
+    # E
+    "Modul-Jars zuverlässig (#2215)": "📦", "Configuration Cache (#2152)": "⚡",
+    "gRPC-Transporte entfernt": "✂️", "Windows-JRE, Lizenzen": "🪟",
+    "Leck-Tests (#2181)": "💧", "Warten statt Schlafen (#2166)": "⏱️",
+}
+
+# Zierde hinter dem Titel der Themenfolie, je Block
+BLOCK_DECO = {"A": "🌈 🟥🟩🟦 ⌨️", "B": "👥 🔄 ⚙️", "C": "🌍 ✍️ 🧰",
+              "D": "🔢 🎯 🔍", "E": "🏗️ 🧪 🛡️"}
+
+
 def I(de, eo, en, dde="", deo="", den="", st="mr"):
-    return (L(de, eo, en), L(dde, deo, den), st)
+    t = L(de, eo, en)
+    t["icon"] = ICONS.get(de, "")
+    return (t, L(dde, deo, den), st)
 
 
 BLUE_C, VERM_C, INK_C, SLATE_C = "#0072B2", "#a84300", "#1e282c", "#3d4a52"
@@ -759,6 +791,28 @@ SLIDES = [
                "Antaŭen kongrua: pli malnova versio ne plu detruas tion, kion ĝi ne komprenas.",
                "Forward compatible: an older version no longer destroys what it does not understand.")},
     {"type": "dense", "block": "C"},
+    {"type": "image", "block": "C", "img": A("external-search-url.webp"), "img_w": 700,
+     "title": L("Externe Suche: Platzhalter und Regex (SF-1347)", "Ekstera serĉo: lokokupiloj kaj regeskoj (SF-1347)",
+                "External search: placeholders and regex (SF-1347)"),
+     "notes": [(L("21 Platzhalter", "21 lokokupiloj", "21 placeholders"),
+                L("Quelle, Ziel, Datei, Pfad, ID, Status, Autor, Datum, Alternative, Absatz … – ein Klick fügt ein.",
+                  "fonto, celo, dosiero, vojo, ID, stato, aŭtoro, dato, alternativo, alineo … – unu klako enmetas.",
+                  "Source, target, file, path, ID, status, author, date, alternative, paragraph … – one click inserts.")),
+               (L("Regex auf Kommentar", "Regesko sur komento", "Regex on the comment"),
+                L("{comment:{regex}} holt eine Fanggruppe – hier Pfad und Zeile für Xcode.",
+                  "{comment:{regex}} prenas kaptogrupon – ĉi tie vojon kaj linion por Xcode.",
+                  "{comment:{regex}} extracts a capture group – here path and line for Xcode.")),
+               (L("Beliebige Schemata", "Ajnaj skemoj", "Any scheme"),
+                L("Nicht nur https: shortcuts:// startet einen Kurzbefehl, der die Quelldatei öffnet.",
+                  "ne nur https: shortcuts:// lanĉas mallongigon, kiu malfermas la fontdosieron.",
+                  "Not just https: shortcuts:// runs a shortcut that opens the source file.")),
+               (L("Testen und zuweisen", "Testi kaj asigni", "Test and assign"),
+                L("Ausgabebeispiel fürs aktuelle Segment; eigenes Tastenkürzel und Eintrag im Kontextmenü.",
+                  "ekzempla eligo por la nuna segmento; propra klavkombino kaj ero en la kunteksta menuo.",
+                  "Sample output for the current segment; own shortcut and editor context-menu entry."))],
+     "take": L("Vom Segment direkt an die Stelle im Quelltext.",
+               "De la segmento rekte al la loko en la fontkodo.",
+               "From the segment straight to the spot in the source code.")},
     {"type": "langpack", "block": "C",
      "title": L("39 neue Sprachpakete für die Rechtschreibprüfung", "39 novaj lingvopakoj por literumado",
                 "39 new spell-checking language packs"),

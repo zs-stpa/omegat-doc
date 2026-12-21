@@ -51,7 +51,7 @@ import re
 import struct
 import sys
 
-from deck_content import (AS_OF, BLOCKS, FIGURES, FOOTER, LANGS, STATUS_TEXT, UI,
+from deck_content import (AS_OF, BLOCK_DECO, BLOCKS, FIGURES, FOOTER, LANGS, STATUS_TEXT, UI,
                              BEFORE_AFTER, CREDITS, SLIDES)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -311,39 +311,42 @@ def overview(page, total, lang, spec):
 def dense(page, total, lang, block):
     key, title, lead, items = block
     body = []
-    p, hh = para(36, 104, lead[lang], 118, 17, GREY)
+    p, hh = para(36, 108, lead[lang], 100, 22, GREY)
     body.append(p)
-    top = 104 + hh + 8
+    top = 108 + hh + 10
     cols = 3
     rows = -(-len(items) // cols)
-    step = min(64, ((H - 102) - top) / rows)
+    step = min(58, ((H - 112) - top) / rows)
     cw = (W - 72 - 40) / cols
     for i, (t, d, st) in enumerate(items):
         c, r = divmod(i, rows)
         x, y = 36 + c * (cw + 20), top + r * step
         color, _, kind = STATUS[st]
-        bh = step - 6
+        bh = step - 7
         g = [box(x, y, cw, bh, PANEL, BORDER, 6),
              f'<rect x="{x}" y="{y}" width="4" height="{bh:.1f}" rx="2" fill="{color}"/>',
-             shape(kind, x + cw - 16, y + 16, color, 5.5)]
-        if d[lang] and bh >= 38:
-            g += [text(x + 14, y + 19, t[lang], 14, INK, "bold"), text(x + 14, y + 36, d[lang], 13, GREY)]
+             shape(kind, x + cw - 15, y + 14, color, 5)]
+        if t.get("icon"):
+            g.append(text(x + cw - 28, y + bh / 2 + 6, t["icon"], 17, INK, anchor="end"))
+        if d[lang] and bh >= 36:
+            g += [text(x + 13, y + 18, t[lang], 13, INK, "bold"), text(x + 13, y + 34, d[lang], 12, GREY)]
         else:
-            g.append(text(x + 14, y + bh / 2 + 5, t[lang], 14, INK, "bold"))
+            g.append(text(x + 13, y + bh / 2 + 5, t[lang], 13, INK, "bold"))
         body.append(tip("".join(g), " — ".join(v for v in (t[lang], d[lang]) if v) + " · " + STATUS_TEXT[st][lang]))
-    body.append(box(36, H - 92, W - 72, 42, INK, INK) + legend_dark(56, H - 65, lang, {it[-1] for it in items})
-                + text(W - 56, H - 65, counts(items, lang), 14, "#e3e8ea", anchor="end"))
-    return frame(page, total, lang, title[lang], "".join(body), key)
+    body.append(box(36, H - 100, W - 72, 52, INK, INK) + legend_dark(56, H - 67, lang, {it[-1] for it in items}, 18)
+                + text(W - 56, H - 67, counts(items, lang), 18, "#e3e8ea", anchor="end"))
+    deco = BLOCK_DECO.get(key)
+    return frame(page, total, lang, title[lang] + (f" {deco}" if deco else ""), "".join(body), key)
 
 
-def legend_dark(x, y, lang, keys=("up", "mr", "fork")):
+def legend_dark(x, y, lang, keys=("up", "mr", "fork"), size=14):
     light = {"up": "#7cc4f0", "mr": "#f2a66b", "fork": "#d0d6d9"}
     out, cx = [], x
     for key in [k for k in ("up", "mr", "fork") if k in keys]:
         kind = STATUS[key][2]
         desc = STATUS_TEXT[key][lang]
-        out.append(shape(kind, cx + 6, y - 5, light[key]) + text(cx + 18, y, desc, 14, "#ffffff", "bold"))
-        cx += 18 + 7.8 * len(desc) + 26
+        out.append(shape(kind, cx + 6, y - size * 0.36, light[key]) + text(cx + 18, y, desc, size, "#ffffff", "bold"))
+        cx += 18 + 0.56 * size * len(desc) + 26
     return "".join(out)
 
 
