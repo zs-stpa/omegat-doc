@@ -373,12 +373,12 @@ def image_slide(page, total, lang, s):
     if s.get("wide"):
         # a strip across the slide, notes below in two columns
         iw, ih = image_size(s["img"])
-        ih = (W - 72) * ih / iw
+        ih = min((W - 72) * ih / iw, s.get("img_h_max", 1e9))
         body.append(image(36, top + 14, W - 72, ih, s["img"], s["title"][lang]))
         half = (len(s["notes"]) + 1) // 2
         cw = (W - 72 - 40) / 2
         for c, notes in enumerate((s["notes"][:half], s["notes"][half:])):
-            body.append(notes_column(36 + c * (cw + 40), top + ih + 66, cw, notes, lang, 16,
+            body.append(notes_column(36 + c * (cw + 40), top + ih + 54, cw, notes, lang, 15,
                                      numbered=s.get("numbered", True), start=1 + c * half))
     else:
         iw = s.get("img_w", 730)
