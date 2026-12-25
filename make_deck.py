@@ -52,7 +52,7 @@ import struct
 import sys
 
 from deck_content import (AS_OF, BLOCK_DECO, BLOCKS, FIGURES, FOOTER, LANGS, STATUS_TEXT, UI,
-                             BEFORE_AFTER, CREDITS, SLIDES)
+                             BEFORE_AFTER, CREDITS, LINKS, SLIDES)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO_PATH = os.path.join(HERE, "assets", "OmegaT.svg")
@@ -830,6 +830,30 @@ def video_html(s):
 # ---------------------------------------------------------------- deck
 
 
+def links_slide(page, total, lang, s):
+    """Slide 0: where to get the deck and the experimental integration, side
+    by side: a large QR code each (tools/make_qr.py, level H) with the logo
+    over its centre, and the clickable URL."""
+    body, cw, ch, q = [], (W - 72 - 18) / 2, 548, 380
+    for i, link in enumerate(LINKS):
+        x, y = 36 + i * (cw + 18), 92
+        cx, url = x + cw / 2, link["url"]
+        sub = "".join(text(cx, y + 76 + k * 21, ln, 16, GREY, anchor="middle")
+                      for k, ln in enumerate(wrap(link["sub"][lang], 60)))
+        qx, qy = cx - q / 2, y + 120
+        mid, lb = q / 2, 104
+        body.append(box(x, y, cw, ch, PANEL, BORDER, 8)
+                    + f'<rect x="{x:.1f}" y="{y}" width="{cw:.1f}" height="5" rx="2" fill="{BLUE}"/>'
+                    + text(cx, y + 46, link["label"][lang], 26, INK, "bold", "middle") + sub
+                    + tip(f'<use href="#{IMG.ref(link["qr"])}" x="{qx:.1f}" y="{qy:.1f}" width="{q}" height="{q}"/>',
+                          f"QR: {url}")
+                    + box(qx + mid - lb / 2, qy + mid - lb / 2, lb, lb, "#ffffff", "#ffffff", 12)
+                    + f'<use href="#{IMG.ref(LOGO_PATH)}" x="{qx + mid - 42:.1f}" y="{qy + mid - 42:.1f}" width="84" height="84"/>'
+                    + f'<a href="{esc(url)}" target="_blank" rel="noopener">'
+                    + tip(text(cx, y + ch - 20, url, 21, BLUE, "bold", "middle"), url) + "</a>")
+    return frame(page, total, lang, s["title"][lang], "".join(body))
+
+
 def render(spec, page, total, lang, blocks, pages):
     kind = spec["type"]
     if kind == "overview":
@@ -840,12 +864,12 @@ def render(spec, page, total, lang, blocks, pages):
         return docs_slide(page, total, lang, blocks[spec["block"]], spec["thumbs"])
     return {"image": image_slide, "pair": pair_slide, "shortcuts": shortcuts_slide,
             "config": config_slide, "pipeline": pipeline_slide, "video": video_slide,
-            "research": research_slide, "credits": credits_slide, "langpack": langpack_slide, "timeline": timeline_slide}[kind](page, total, lang, spec)
+            "research": research_slide, "credits": credits_slide, "langpack": langpack_slide, "timeline": timeline_slide, "links": links_slide}[kind](page, total, lang, spec)
 
 
 def build():
     blocks = {b[0]: b for b in BLOCKS}
-    base = 0 if SLIDES[0]["type"] == "credits" else 1  # credits count as slide 0
+    base = 0 if SLIDES[0]["type"] in ("credits", "links") else 1  # count as slide 0
     total = len(SLIDES) - 1 + base
     spans = {}
     for i, spec in enumerate(SLIDES):
