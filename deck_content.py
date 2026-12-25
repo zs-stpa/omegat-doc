@@ -85,8 +85,8 @@ SLATE = SLATE_C
 
 AS_OF = L("Stand 24.12.2026", "stato 2026-12-24", "as of 2026-12-24")
 FOOTER = L("St. Pakebusch · Co-Autor: Claude Opus 5.5 · Beiträge zu Ωt seit Sommer 2026",
-           "St. Pakebusch · kunaŭtoro: Claude Opus 5.5 · Kontribuoj al Ωt ekde somero 2026",
-           "St. Pakebusch · co-author: Claude Opus 5.5 · Contributions to Ωt since summer 2026")
+           "St. Pakebuŝ · kunaŭtoro: Claude Opus 5.5 · Kontribuoj al Ωt ekde somero 2026",
+           "St. Pakebush · co-author: Claude Opus 5.5 · Contributions to Ωt since summer 2026")
 
 UI = {
     "deck_title": L("Beiträge zu OmegaT seit Sommer 2026", "Kontribuoj al OmegaT ekde somero 2026",
@@ -565,7 +565,21 @@ CREDITS = {
                  "Thanks to my employer, my colleagues and bosses at Zollsoft for letting me – and asking me to – do whatever I wanted with Ωt."),
 }
 
+LINKS = [
+    {"label": L("Diese Präsentation", "Ĉi tiu prezentaĵo", "This presentation"),
+     "sub": L("als eine HTML-Datei samt Bildern, in Deutsch, Esperanto und Englisch",
+              "kiel unu HTML-dosiero inkluzive bildoj, en la germana, Esperanto kaj la angla",
+              "as one HTML file including images, in German, Esperanto and English"),
+     "url": "https://github.com/zs-stpa/omegat-doc/releases", "qr": A("qr/omegat-doc-releases.svg")},
+    {"label": L("Experimentelle Integration", "Eksperimenta integrado", "Experimental integration"),
+     "sub": L("alle offenen Beiträge in einer Testversion für macOS, Windows und Linux",
+              "ĉiuj malfermitaj kontribuoj en unu testversio por macOS, Windows kaj Linux",
+              "all open contributions in one test build for macOS, Windows and Linux"),
+     "url": "https://github.com/zs-stpa/omegat/releases", "qr": A("qr/omegat-releases.svg")},
+]
+
 SLIDES = [
+    {"type": "links", "title": L("Zum Mitnehmen", "Por kunpreni", "Take it with you")},
     {"type": "overview"},
     {"type": "dense", "block": "A"},
     {"type": "image", "block": "A", "img": A("paint-time-colors__paint-time-colors.svg"), "img_w": 720, "numbered": False,
@@ -639,13 +653,14 @@ SLIDES = [
                "Next to each segment a metadata column can show state, change date, marker colours or IDs. "
                "A dialog sets columns, order, width, alignment and date format – source and target stacked or side by side, exportable."),
      "pair": [(L("METADATEN-SPALTE", "METADATUMA KOLUMNO", "METADATA GUTTER"), "now", A("metadata-gutter.webp"),
-               L("Status, Quartal, Farben, Länge", "stato, kvaronjaro, koloroj, longo", "state, quarter, colours, length")),
+               L("z. B. Übersetzungsstatus, Änderungsdatum, Marker, Länge", "ekz. traduka stato, ŝanĝodato, markiloj, longo",
+                 "e.g. translation state, change date, markers, length")),
               (L("LAYOUT-DIALOG", "ARANĜA DIALOGO", "LAYOUT DIALOG"), "now", A("editor-layout-demo.mp4"),
                L("Demo: Spalten wählen und anordnen (90 s)", "Demonstro: elekti kaj ordigi kolumnojn (90 s)",
                  "Demo: choose and arrange columns (90 s)"))],
-     "take": L("Der Editor zeigt, was man zum Übersetzen wissen muss – ohne Fensterwechsel.",
-               "La redaktilo montras, kion oni bezonas por traduki – sen ŝanĝi fenestron.",
-               "The editor shows what you need to translate – without switching windows.")},
+     "take": L("Flexibel anpaßbar in Echtzeit ohne Neustart, Spaltenansicht Quelle neben Ziel möglich, optional projektweise gespeichert",
+               "Fleksible adaptebla en reala tempo sen restarto, kolumna vido fonto apud celo ebla, laŭvole konservita por ĉiu projekto",
+               "Adjustable in real time without restart, column view with source beside target, optionally saved per project")},
     {"type": "image", "block": "A", "img": A("editor-layout-dialog.webp"), "img_w": 730,
      "title": L("Layout-Dialog: jede Spalte einstellbar", "Aranĝa dialogo: ĉiu kolumno agordebla",
                 "Layout dialog: every column adjustable"),
@@ -653,7 +668,7 @@ SLIDES = [
                 L("Status, Autoren, Änderungs- und Erstelldatum, Segment-ID, Markerfarben, Längen, alternative Übersetzung – an- und abwählbar, mit ↑ ↓ sortiert.",
                   "stato, aŭtoroj, ŝanĝo- kaj kreodato, segmenta ID, markilkoloroj, longoj, alternativa traduko – elekteblaj kaj ordigeblaj per ↑ ↓.",
                   "State, authors, change and creation date, segment ID, marker colours, lengths, alternative translation – toggled and ordered with ↑ ↓.")),
-               (L("Zusatzoptionen", "Kromaj opcioj", "Extra options"),
+               (L("Zusatzoptionen", "Ceteraj opcioj", "Extra options"),
                 L("Regex für Autor und ID, Datumsformat (hier 'q'q''yy → q4'26), Längen mit Trim oder nur Nicht-Leerzeichen.",
                   "regesko por aŭtoro kaj ID, datformo (ĉi tie 'q'q''yy → q4'26), longoj kun tondado aŭ nur ne-spacaj signoj.",
                   "Regex for author and ID, date format (here 'q'q''yy → q4'26), lengths trimmed or non-space only.")),
