@@ -712,6 +712,10 @@ def research_slide(page, total, lang, s):
     return frame(page, total, lang, s["title"][lang], "".join(body), s["block"])
 
 
+# Origin of a language pack's dictionary: colour + shape + word (legend).
+ORIGIN = {"LibreOffice": (BLUE, BLUE_BG, "circle"), "wooorm": (VERM, VERM_BG, "square")}
+
+
 def langpack_slide(page, total, lang, s):
     stats = {r["language"]: r for r in json.load(open(s["stats"], encoding="utf-8"))}
     T = s["tip"]
@@ -732,9 +736,10 @@ def langpack_slide(page, total, lang, s):
                          f" · {T['dic'][lang]} {fmt_bytes(pr['dic_bytes'], lang)} + {T['aff'][lang]} {fmt_bytes(pr['aff_bytes'], lang)}")
         lines.append(f"{T['jar'][lang]}: {fmt_bytes(st['jar_bytes'], lang)} · {T['locales'][lang]}: {', '.join(st['locales'])}")
         entries = sum(pr["entries"] for pr in st["pairs"][:1])
-        g = (box(x, y, cw, step - 6, PANEL, BORDER, 6)
-             + shape("circle", x + 12, y + (step - 6) / 2, BLUE, 4.5)
-             + text(x + 24, y + (step - 6) / 2 + 5.5, code, 14.5, BLUE, "bold")
+        fg, bg, kind = ORIGIN[st["collection"]]
+        g = (box(x, y, cw, step - 6, bg, fg, 6)
+             + shape(kind, x + 12, y + (step - 6) / 2, fg, 4.5)
+             + text(x + 24, y + (step - 6) / 2 + 5.5, code, 14.5, fg, "bold")
              + text(x + 62, y + (step - 6) / 2 + 5, name[lang], 13.5, INK)
              + text(x + cw - 8, y + (step - 6) / 2 + 5, (fmt_int(round(entries / 1000), lang) if entries >= 1000
                     else f"{entries / 1000:.1f}".replace(".", "," if lang != "en" else ".")) + "k", 12.5, GREY, anchor="end"))
@@ -748,6 +753,13 @@ def langpack_slide(page, total, lang, s):
              + shape("diamond", x + 12, y + 17, SLATE, 4.5)
              + text(x + 24, y + 22.5, code, 14.5, SLATE, "bold") + text(x + 62, y + 22, name[lang], 14, INK))
         body.append(tip(g, f"{name[lang]} ({code}) – {detail[lang]}"))
+    lx = 36
+    for key, label in s["origins"].items():
+        fg, _, kind = ORIGIN[key]
+        n = sum(1 for code, _ in langs if stats[code]["collection"] == key)
+        lab = f"{label[lang]} ({n})"
+        body.append(shape(kind, lx + 6, ty + 29.5, fg, 5) + text(lx + 18, ty + 34, lab, 13, INK, "bold"))
+        lx += len(lab) * 6.6 + 36
     body.append(text(W - 36, ty + 34, s["legend"][lang], 12.5, GREY, anchor="end"))
     body.append(takeaway(s["take"][lang]))
     return frame(page, total, lang, s["title"][lang], "".join(body), s["block"])

@@ -938,6 +938,8 @@ SLIDES = [
                      L("Wortgrenzen per ICU-Wörterbuch statt Standard-Tokenizer; die Schrift setzt keine Leerzeichen zwischen Wörtern",
                        "vortlimoj per ICU-vortaro anstataŭ la defaŭlta dividilo; la skribo ne metas spacojn inter vortoj",
                        "word breaks from the ICU dictionary instead of the default tokenizer; the script puts no spaces between words"))],
+     "origins": {"LibreOffice": L("LibreOffice-Wörterbücher", "vortaroj de LibreOffice", "LibreOffice dictionaries"),
+                 "wooorm": L("Sammlung wooorm/dictionaries", "kolekto wooorm/dictionaries", "wooorm/dictionaries collection")},
      "legend": L("Zahl = Einträge in Tausend · Mauszeiger auf Kachel: Details", "nombro = eroj en miloj · muso super kahelo: detaloj",
                  "number = entries in thousands · hover a tile for details"),
      "take": L("Rechtschreibprüfung ab Installation – von Afrikaans bis Klingonisch.",
